@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 
 const OWNER = 'dsh-prompt-custom:skill-library:v1';
 const MARKER = '.fujiang-owner.json';
-const MCP_VERSION = '0.2.1-rc.5';
+const MCP_VERSION = '0.3.0-rc.1';
 const MAX_REA_TARBALL_BYTES = 128 * 1024 * 1024;
 const SKILL_NAME = 'fujiang-rea-reverse-engineer-anything';
 const SERVER_NAME = 'fujiang_rea';
@@ -143,7 +143,11 @@ export function createSkillLibrary(ctx, options = {}) {
   }
   const toolCount = () => {
     try {
-      const definitions = runtimeCtx?.tools?.schemas?.() || [];
+      const tools = runtimeCtx?.tools;
+      const definitions =
+        (typeof tools?.getAll === 'function' ? tools.getAll() : [])
+        || (typeof tools?.schemas === 'function' ? tools.schemas() : [])
+        || [];
       return definitions.filter(tool => tool.name?.startsWith(`mcp__${SERVER_NAME}__`)).length;
     } catch { return 0; }
   };
